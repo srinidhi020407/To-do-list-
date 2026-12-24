@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Daily To-Do List</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #fdf6f0, #fce4ec);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 15px;
+    }
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 360px;
+    }
+    h2 {
+      color: #333;
+      margin: 0 0 18px 0;
+      text-align: center;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #ff8a80;
+    }
+    .add-btn {
+      padding: 12px 18px;
+      background-color: #ff8a80;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 20px 0 0 0;
+    }
+    li {
+      background: #fafafa;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #f0f0f0;
+    }
+    .task-text {
+      cursor: pointer;
+      flex: 1;
+      color: #333;
+    }
+    .done {
+      text-decoration: line-through;
+      color: #999;
+    }
+    .del-btn {
+      background: none;
+      border: none;
+      color: #e57373;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>My Daily Tasks ✨</h2>
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="Add a new task...">
+      <button class="add-btn" onclick="addTask()">Add</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
+
+    function saveAndRender() {
+      localStorage.setItem("myTasks", JSON.stringify(tasks));
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+        span.textContent = task.text;
+        span.className = "task-text" + (task.done ? " done" : "");
+        span.onclick = () => toggleTask(index);
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "✕";
+        delBtn.className = "del-btn";
+        delBtn.onclick = () => deleteTask(index);
+
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        list.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const text = input.value.trim();
+      if (text === "") return;
+
+      tasks.push({ text: text, done: false });
+      input.value = "";
+      saveAndRender();
+    }
+
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;
+      saveAndRender();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveAndRender();
+    }
+
+    saveAndRender();
+  </script>
+
+</body>
+</html>
